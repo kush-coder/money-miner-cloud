@@ -1,0 +1,29 @@
+name = "money-miner-cloud"
+main = "worker/index.ts"
+compatibility_date = "2025-03-01"
+workers_dev = true
+
+[assets]
+directory = "./dist"
+binding = "ASSETS"
+
+[triggers]
+crons = ["*/30 * * * *", "0 * * * *", "30 2 * * *", "30 14 * * *", "0 3 * * 0", "0 3 1 * *"]
+
+[[d1_databases]]
+binding = "DB"
+database_name = "money-miner-cloud"
+database_id = "REPLACE_WITH_D1_DATABASE_ID"
+migrations_dir = "migrations"
+
+[ai]
+binding = "AI"
+
+[[queues.producers]]
+binding = "JOB_QUEUE"
+queue = "money-miner-jobs"
+
+[[queues.consumers]]
+queue = "money-miner-jobs"
+max_batch_size = 10
+max_batch_timeout = 30
