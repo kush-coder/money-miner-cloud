@@ -8,12 +8,12 @@ directory = "./dist"
 binding = "ASSETS"
 
 [triggers]
-crons = ["*/30 * * * *", "0 * * * *", "30 2 * * *", "30 14 * * *", "0 3 * * 0", "0 3 1 * *"]
+crons = ["*/30 * * * *", "0 * * * *", "30 2 * * *", "30 14 * * *", "0 3 * * *"]
 
 [[d1_databases]]
 binding = "DB"
 database_name = "money-miner-cloud"
-database_id = "REPLACE_WITH_D1_DATABASE_ID"
+database_id = "b3323dfe-83c4-481c-86b3-1e151cc38291"
 migrations_dir = "migrations"
 
 [ai]
