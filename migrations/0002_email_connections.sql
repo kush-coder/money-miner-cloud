@@ -1,0 +1,1 @@
+CREATE TABLE IF NOT EXISTS email_connections (provider TEXT PRIMARY KEY, email TEXT NOT NULL, access_token_ciphertext TEXT NOT NULL, refresh_token_ciphertext TEXT, scopes TEXT NOT NULL, created_at TEXT NOT NULL, updated_at TEXT NOT NULL);
