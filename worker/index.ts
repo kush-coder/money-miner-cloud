@@ -68,7 +68,10 @@ app.post('/api/discovery/run', async c => {
 
 app.get('/api/oauth/:provider/start', async c => {
   const provider = c.req.param('provider'); const config = oauthConfig(provider, c.env);
-  if (!config) return c.json({ error: 'oauth_not_configured', message: `${provider} OAuth is not configured yet. Add the provider client ID and secret as encrypted Worker secrets, then try again.` }, 503);
+  if (!config) {
+    const setupUrl = provider === 'gmail' ? 'https://console.cloud.google.com/apis/credentials' : 'https://entra.microsoft.com/#view/Microsoft_AAD_RegisteredApps/ApplicationsListBlade';
+    return c.html(`<html><body style="font-family:Arial,sans-serif;padding:40px;color:#173b31"><h1>${provider} connection setup</h1><p>The Money Miner button is working, but ${provider} OAuth credentials are not configured yet.</p><p>Register a Web OAuth application, add the callback URL below, then configure the client ID and secret as Cloudflare Worker secrets.</p><p><a href="${setupUrl}" target="_blank">Open ${provider} developer console ↗</a></p><p>Callback URL: <code>https://money-miner-cloud.bhargavakush111.workers.dev/api/oauth/${provider}/callback</code></p><p>Required secrets: <code>${provider === 'gmail' ? 'GOOGLE_CLIENT_ID, GOOGLE_CLIENT_SECRET' : 'MICROSOFT_CLIENT_ID, MICROSOFT_CLIENT_SECRET'}</code></p><p><a href="/">← Return to Money Miner</a></p></body></html>`, 503);
+  }
   const state = await signedState(provider, c.env.TOKEN_ENCRYPTION_KEY || 'temporary');
   const redirect = `${new URL(c.req.url).origin}/api/oauth/${provider}/callback`;
   const params = new URLSearchParams({ client_id: config.clientId, redirect_uri: redirect, response_type: 'code', state, ...config.extra });
