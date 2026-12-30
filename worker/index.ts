@@ -111,6 +111,15 @@ app.post('/api/leads/:id/analyze', async c => {
   catch (error) { return c.json({ mode: 'rule-only', reason: error instanceof Error ? error.message : 'AI unavailable' }); }
 });
 app.get('/api/usage', async c => c.json({ limits: { raw_candidates_per_day: 100, ai_analyses_per_day: 30, estimated_neurons_per_day: 4000, worker_invocations_per_day: 10000, d1_rows_read_per_day: 100000, d1_rows_written_per_day: 5000, queue_operations_per_day: 1000, outreach_per_day: 10 }, warning_thresholds: [70, 90], safe_mode: true }));
+async function freshEntry(c: any) {
+  const response = await c.env.ASSETS.fetch(c.req.raw);
+  const headers = new Headers(response.headers);
+  headers.set('Cache-Control', 'no-store, no-cache, must-revalidate');
+  headers.set('Pragma', 'no-cache');
+  return new Response(response.body, { status: response.status, statusText: response.statusText, headers });
+}
+app.get('/', freshEntry);
+app.get('/index.html', freshEntry);
 app.all('*', c => c.env.ASSETS.fetch(c.req.raw));
 
 export default { fetch: app.fetch, async scheduled(event: ScheduledEvent, env: Env, ctx: ExecutionContext) { ctx.waitUntil(runScheduled(event.cron, env)); }, async queue(batch: MessageBatch<unknown>, env: Env) { for (const message of batch.messages) { await env.DB.prepare('INSERT INTO audit_logs VALUES (?,?,?,?,?,?)').bind(crypto.randomUUID(), 'queue.processed', 'job', null, JSON.stringify({ message: message.body }), now()).run().catch(() => {}); message.ack(); } } };
